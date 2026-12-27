@@ -1,0 +1,59 @@
+# Versioned RouteGuard routing configuration.
+# Replace placeholder model IDs with real provider models verified against
+# current provider documentation before running against live APIs.
+
+version: "2026-01-v1"
+default_fallback_model: "strong-model"
+baseline_model: "strong-model"
+cache_similarity_threshold: 0.95
+router_confidence_threshold: 0.78
+# Minimum margin over the second-best route required to trust a semantic match.
+router_confidence_margin: 0.05
+
+# Heuristic overrides applied alongside semantic similarity.
+heuristics:
+  complex_min_chars: 1200
+  complex_min_messages: 6
+  code_block_routes_to_complex: true
+  complex_keywords:
+    - "race condition"
+    - "deadlock"
+    - "distributed consensus"
+    - "security vulnerability"
+    - "architecture review"
+    - "formal proof"
+    - "optimize query plan"
+    - "root cause"
+
+routes:
+  - name: "simple_utility"
+    description: "Short extraction, formatting, grammar, classification, and simple Q&A."
+    target_model: "low-cost-model"
+    provider: "primary"
+    examples:
+      - "Extract an email address from this text"
+      - "Extract the meeting date as JSON"
+      - "Fix grammar in this sentence"
+      - "Rewrite this sentence to be more polite"
+      - "Classify the sentiment of this review as positive, negative, or neutral"
+      - "Convert this comma-separated list into a JSON array"
+      - "Summarize this two-sentence note in one line"
+      - "What is the capital of France?"
+      - "Translate hello world to Spanish"
+      - "Tag this support ticket as billing, bug, or feature"
+
+  - name: "complex_reasoning"
+    description: "Deep debugging, code review, system design, math, and multi-step reasoning."
+    target_model: "strong-model"
+    provider: "primary"
+    examples:
+      - "Debug a race condition in a concurrent service"
+      - "Compare distributed consensus trade-offs between Raft and Paxos"
+      - "Review this Python async function for subtle memory leaks and deadlocks"
+      - "Design a multi-tenant rate limiter with Redis Lua scripts"
+      - "Prove whether this graph algorithm terminates in polynomial time"
+      - "Explain why this SQL query degrades under concurrent writes and rewrite it"
+      - "Architect a zero-downtime database migration across two services"
+      - "Analyze security vulnerabilities in this JWT verification middleware"
+      - "Write a step-by-step root cause analysis for cascading microservice timeouts"
+      - "Optimize a distributed batch pipeline with backpressure and idempotency"
