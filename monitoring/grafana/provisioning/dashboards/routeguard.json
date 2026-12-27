@@ -1,0 +1,77 @@
+{
+  "title": "RouteGuard Overview",
+  "uid": "routeguard-overview",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Requests / sec by Model & Cache Status",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "expr": "sum by (model, cache_status) (rate(routeguard_requests_total[1m]))",
+          "legendFormat": "{{model}} ({{cache_status}})"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Cache Hit Rate (%)",
+      "type": "stat",
+      "gridPos": { "h": 8, "w": 6, "x": 12, "y": 0 },
+      "targets": [
+        {
+          "expr": "100 * sum(rate(routeguard_requests_total{cache_status=\"HIT\"}[5m])) / clamp_min(sum(rate(routeguard_requests_total{cache_status=~\"HIT|MISS\"}[5m])), 1e-6)"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Cold-Path Telemetry Queue Depth",
+      "type": "stat",
+      "gridPos": { "h": 8, "w": 6, "x": 18, "y": 0 },
+      "targets": [
+        { "expr": "routeguard_telemetry_queue_depth" }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Gateway Overhead Latency (p50 / p95 / p99)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.50, sum by (le) (rate(routeguard_router_latency_seconds_bucket[5m]))) * 1000",
+          "legendFormat": "p50 (ms)"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(routeguard_router_latency_seconds_bucket[5m]))) * 1000",
+          "legendFormat": "p95 (ms)"
+        },
+        {
+          "expr": "histogram_quantile(0.99, sum by (le) (rate(routeguard_router_latency_seconds_bucket[5m]))) * 1000",
+          "legendFormat": "p99 (ms)"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Cumulative Spend vs Estimated Savings (USD)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "targets": [
+        {
+          "expr": "sum(routeguard_cost_usd_total)",
+          "legendFormat": "Actual Cost (USD)"
+        },
+        {
+          "expr": "sum(routeguard_estimated_savings_usd_total)",
+          "legendFormat": "Estimated Savings (USD)"
+        }
+      ]
+    }
+  ]
+}
